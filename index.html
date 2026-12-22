@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>molas family</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <main>
+    <header>
+    <div class="dorm">Dorm 74</div>
+    <h1>🔥 molas family</h1>
+    </header>
+    <div class="sheet">
+    <nav>
+      <button type="button" data-go="login">Login</button>
+      <button type="button" data-go="register" class="active">Create Account</button>
+    </nav>
+
+    <form id="register">
+      <h2>Join Us</h2>
+      <p class="sub">Enter your details to register</p>
+      <label>Phone Number<input name="phone" type="tel" placeholder="09******** / 07********" required maxlength="10" pattern="[0-9]{10}" title="Enter exactly 10 digits"></label>
+      <label>Password<input name="password" type="password" required></label>
+      <label>Repeat Password<input name="repeat" type="password" required></label>
+      <button>Create Account</button>
+    </form>
+
+    <form id="login" hidden>
+      <h2>Welcome</h2>
+      <p class="sub">Enter your details to log in</p>
+      <label>Phone Number<input name="phone" type="tel" placeholder="09******** / 07********" required maxlength="10" pattern="[0-9]{10}" title="Enter exactly 10 digits"></label>
+      <label>Password<input name="password" type="password" required></label>
+      <button>Login</button>
+    </form>
+
+    <section id="game" hidden>
+      <button id="logout" type="button">Logout</button>
+      <h2 id="welcome"></h2>
+      <button id="play" type="button">▶ Play</button>
+      <div id="media" hidden>
+        <img id="photo" alt="Your photo" hidden>
+        <video controls playsinline hidden></video>
+      </div>
+      <div id="other" hidden>
+        <img src="forto.jpg" alt="Yonas">
+        <p>play forto online bingo and get 50 birr welcome bouns</p>
+      </div>
+      <a href="https://www.forto.com.et" target="_blank" rel="noopener">www.forto.com.et</a>
+       </div>
+    </section>
+
+    <p id="message" role="status"></p>
+    </div>
+  </main>
+
+  <script>
+    const names = {
+      '0939433490': 'ጨ',
+      '0937012120': 'ሞላ ማሞ',
+      '0908744292': 'ሃፍታሙ ጭራ ድሙ ክጎይይ ምስ ደማሙ',
+      '0940855529': 'ሞላ ጣሰው',
+      '0989033922': 'ሓንጋል'
+    };
+    const files = {
+      '0939433490': 'yonas.jpg',
+      '0937012120': 'molas.jpg',
+      '0908744292': 'haf.jpg',
+      '0940855529': 'mola.jpg',
+      '0989033922': 'abel.jpg'
+    };
+    let file = '';
+    const $ = id => document.getElementById(id);
+    const video = document.querySelector('video');
+
+    let listed = false;
+
+    function show(id, text = '') {
+      ['register', 'login', 'game'].forEach(page => $(page).hidden = page !== id);
+      $('message').textContent = text;
+      document.querySelector('nav').hidden = id === 'game';
+      document.querySelectorAll('[data-go]').forEach(tab => tab.classList.toggle('active', tab.dataset.go === id));
+    }
+
+    document.querySelectorAll('[data-go]').forEach(tab => tab.onclick = e => {
+      e.preventDefault();
+      show(tab.dataset.go);
+    });
+
+    $('register').onsubmit = e => {
+      e.preventDefault();
+      const { phone, password, repeat } = e.target.elements;
+      if (password.value !== repeat.value) return show('register', 'Passwords do not match.');
+      if (localStorage.getItem('user-' + phone.value) !== null) return show('register', 'This number is already registered. Please log in.');
+      localStorage.setItem('user-' + phone.value, password.value);
+      e.target.reset();
+      show('login', 'Registered! Now log in.');
+    };
+
+    $('login').onsubmit = e => {
+      e.preventDefault();
+      const { phone, password } = e.target.elements;
+      if (localStorage.getItem('user-' + phone.value) !== password.value) return show('login', 'Wrong phone number or password.');
+      listed = Boolean(names[phone.value]);
+      file = files[phone.value] || '';
+      $('media').hidden = true;
+      $('other').hidden = true;
+      $('welcome').textContent = 'Welcome, ' + (names[phone.value] || phone.value);
+      e.target.reset();
+      show('game');
+    };
+
+    $('play').onclick = () => {
+      if (!listed) { $('other').hidden = false; return; }
+      $('media').hidden = false;
+      const isVideo = file.endsWith('.mp4');
+      video.hidden = !isVideo;
+      $('photo').hidden = isVideo;
+      if (isVideo) {
+        video.src = file;
+        video.play().catch(() => {});
+      } else {
+        $('photo').src = file;
+      }
+    };
+
+    $('logout').onclick = () => {
+      video.pause();
+      $('media').hidden = true;
+      $('other').hidden = true;
+      show('login');
+    };
+  </script>
+</body>
+</html>
